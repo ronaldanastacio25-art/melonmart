@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melon Mart | Admin Panel</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="owner.html">Admin Panel</a></li>
+        </ul>
+    </nav>
+
+    <main style="padding: 120px 8% 80px; background: #f9f9f9; min-height: calc(100vh - 120px);">
+        <div id="loginSection" style="max-width: 400px; margin: 0 auto; background: #ffffff; border: 1px solid #064E3B; border-radius: 20px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.08);">
+            <h1 style="margin-bottom: 20px; color: #064E3B; text-align: center;">Admin Login</h1>
+            <form id="loginForm" style="display: grid; gap: 18px;">
+                <div style="display: grid; gap: 8px;">
+                    <label for="password" style="font-weight: 700;">Password</label>
+                    <input type="password" id="password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+        <div id="adminPanel" style="max-width: 1000px; margin: 0 auto; background: #ffffff; border: 1px solid #064E3B; border-radius: 20px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); display: none;">
+            <h1 style="margin-bottom: 20px; color: #064E3B;">Admin Panel</h1>
+            <p style="margin-bottom: 24px; color: #475569;">Manage customer orders and transactions from the store.</p>
+            <div id="ordersSection">
+                <p>Loading orders...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="logo" style="color:white; font-size:2.5rem;">Melon Mart</div>
+        <p>&copy; 2026 Melon Mart. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const ADMIN_PASSWORD = 'admin123'; // Change this to a secure password
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('password').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadOrders();
+            } else {
+                alert('Incorrect password');
+            }
+        });
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                const orders = await response.json();
+                const section = document.getElementById('ordersSection');
+
+                if (!section) return;
+                if (!Array.isArray(orders) || orders.length === 0) {
+                    section.innerHTML = '<p style="font-size:1rem; line-height:1.7; color:#475569;">No completed orders found.</p>';
+                    return;
+                }
+
+                const totalSales = orders.reduce((sum, order) => sum + Number(order.total), 0);
+                const totalOrders = orders.length;
+                const totalItems = orders.reduce((sum, order) => sum + order.items.reduce((count, item) => count + item.quantity, 0), 0);
+
+                const orderCards = orders.map(order => {
+                    const itemRows = order.items.map(item => `
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">${item.productName}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align:center;">${item.quantity}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align:right;">₱${item.productPrice}</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align:right;">₱${item.lineTotal}</td>
+                        </tr>
+                    `).join('');
+
+                    return `
+                        <div style="margin-bottom: 30px; padding: 24px; border: 1px solid #d1d5db; border-radius: 18px; background: #f8fafc;">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
+                                <div>
+                                    <h2 style="margin:0; font-size:1.2rem; color:#0f172a;">Order #${order.orderId}</h2>
+                                    <p style="margin:6px 0 0; color:#475569;">Placed at: ${new Date(order.placedAt).toLocaleString()}</p>
+                                </div>
+                                <div style="text-align:right; min-width:180px;">
+                                    <p style="margin:0; font-weight:700;">Total: ₱${order.total}</p>
+                                    <p style="margin:6px 0 0; color:#475569;">Items: ${order.items.reduce((count, item) => count + item.quantity, 0)}</p>
+                                    <button onclick="deleteOrder(${order.orderId})" class="btn" style="background:#dc2626; color:white; margin-top:10px; padding:8px 16px; font-size:0.9rem;">Delete Order</button>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 18px; color:#334155;">
+                                <p style="margin:0; font-weight:700;">Customer</p>
+                                <p style="margin: 4px 0 0;">${order.customer.name}</p>
+                                <p style="margin: 4px 0 0;">${order.customer.contact}</p>
+                                <p style="margin: 4px 0 0;">${order.customer.address}</p>
+                            </div>
+                            <table style="width:100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background:#e2e8f0; color:#0f172a; text-align:left;">
+                                        <th style="padding: 10px;">Product</th>
+                                        <th style="padding: 10px; text-align:center;">Quantity</th>
+                                        <th style="padding: 10px; text-align:right;">Price</th>
+                                        <th style="padding: 10px; text-align:right;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${itemRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                }).join('');
+
+                section.innerHTML = `
+                    <div style="margin-bottom: 28px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; align-items:center;">
+                        <div>
+                            <h2 style="margin:0 0 8px; color:#0f172a;">Transaction summary</h2>
+                            <p style="margin:0; color:#475569;">${totalOrders} orders · ${totalItems} items · ₱${totalSales} total sales</p>
+                        </div>
+                        <button onclick="loadOrders()" class="btn">Refresh</button>
+                    </div>
+                    ${orderCards}
+                `;
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersSection').innerHTML = '<p style="color:#b91c1c;">Could not load orders. Check server and database connection.</p>';
+            }
+        }
+
+        async function deleteOrder(orderId) {
+            if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/orders/${orderId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(error.message || 'Could not delete the order.');
+                    return;
+                }
+
+                alert('Order deleted successfully.');
+                loadOrders(); // Refresh the orders list
+            } catch (error) {
+                console.error('Error deleting order:', error);
+                alert('Could not delete the order. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

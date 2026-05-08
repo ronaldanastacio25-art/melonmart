@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melon Mart | Cart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#products">Our Melons</a></li>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="index.html#contact">Contact Us</a></li>
+            <li><a href="cart.html">Cart (<span id="cart-count-nav">0</span>)</a></li>
+        </ul>
+    </nav>
+
+    <main style="padding: 120px 8% 80px; background: #f9f9f9; min-height: calc(100vh - 120px);">
+        <div style="max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #064E3B; border-radius: 20px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.08);">
+            <h1 style="margin-bottom: 20px; color: #064E3B;">Your Cart</h1>
+            <div id="cartContent">
+                <p>Loading cart details...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="logo" style="color:white; font-size:2.5rem;">Melon Mart</div>
+        <p>&copy; 2026 Melon Mart. All rights reserved.</p>
+    </footer>
+
+    <script>
+        async function loadCartDetails() {
+            try {
+                const response = await fetch('/api/cart-details');
+                const data = await response.json();
+
+                const container = document.getElementById('cartContent');
+                if (!container) return;
+
+                if (!Array.isArray(data.cart) || data.cart.length === 0) {
+                    container.innerHTML = `
+                        <p style="font-size:1rem; line-height:1.7; color:#475569;">Your cart is empty. Please add melons from the home page first.</p>
+                        <a href="index.html" class="btn" style="margin-top: 20px; display: inline-block;">Go to Shop</a>
+                    `;
+                    return;
+                }
+
+                const customer = data.customer || {};
+                const navCount = document.getElementById('cart-count-nav');
+                const totalQuantity = Array.isArray(data.cart) ? data.cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
+                if (navCount) navCount.innerText = totalQuantity;
+                const customerSection = `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="font-size:1.4rem; margin-bottom: 12px;">Customer details</h2>
+                        <p><strong>Name:</strong> ${customer.name || 'Not provided'}</p>
+                        <p><strong>Contact:</strong> ${customer.contact || 'Not provided'}</p>
+                        <p><strong>Delivery Address:</strong> ${customer.address || 'Not provided'}</p>
+                    </div>
+                `;
+
+                const rows = data.cart.map(item => `
+                    <tr>
+                        <td style="padding: 12px 10px; border-bottom: 1px solid #e5e7eb;">${item.product.name}</td>
+                        <td style="padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.quantity}</td>
+                        <td style="padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">₱${item.product.price}</td>
+                        <td style="padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: right;">₱${item.product.price * item.quantity}</td>
+                        <td style="padding: 12px 10px; border-bottom: 1px solid #e5e7eb; text-align: center;">
+                            <button onclick="removeCartItem(${item.product.id})" class="btn secondary" style="padding: 8px 16px; font-size: 0.9rem;">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                const orderSection = `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="font-size:1.4rem; margin-bottom: 12px;">Order summary</h2>
+                        <table style="width:100%; border-collapse: collapse; margin-bottom: 20px;">
+                            <thead>
+                                <tr style="text-align: left; color: #064e3b;">
+                                    <th style="padding: 12px 10px;">Product</th>
+                                    <th style="padding: 12px 10px; text-align: center;">Quantity</th>
+                                    <th style="padding: 12px 10px; text-align: right;">Price</th>
+                                    <th style="padding: 12px 10px; text-align: right;">Total</th>
+                                    <th style="padding: 12px 10px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+                            <strong style="font-size:1.1rem;">Total: ₱${data.total}</strong>
+                            <button id="placeOrderBtn" class="btn">Place Order</button>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = customerSection + orderSection + '<p id="orderStatus" style="color: #065f46; font-weight: 700;"></p>';
+                document.getElementById('placeOrderBtn').addEventListener('click', placeOrder);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('cartContent').innerHTML = '<p>Your cart is empty.</p>';
+            }
+        }
+
+        async function removeCartItem(productId) {
+            try {
+                const response = await fetch(`/api/cart/${productId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(error.message || 'Could not remove the item from the cart.');
+                    return;
+                }
+
+                await loadCartDetails();
+            } catch (error) {
+                console.error(error);
+                alert('Could not remove the item from the cart. Please try again.');
+            }
+        }
+
+        async function placeOrder() {
+            try {
+                const response = await fetch('/api/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const status = document.getElementById('orderStatus');
+                if (!status) return;
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    status.textContent = error.message || 'Could not place the order.';
+                    status.style.color = '#b91c1c';
+                    return;
+                }
+
+                status.textContent = 'Your order has been placed successfully!';
+                status.style.color = '#065f46';
+                document.getElementById('placeOrderBtn').disabled = true;
+                document.getElementById('placeOrderBtn').textContent = 'Order placed';
+            } catch (error) {
+                console.error(error);
+                const status = document.getElementById('orderStatus');
+                if (status) {
+                    status.textContent = 'Could not place the order. Please try again.';
+                    status.style.color = '#b91c1c';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCartDetails);
+    </script>
+</body>
+</html>

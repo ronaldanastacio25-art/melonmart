@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Fresh melons delivered to your door - Watermelon, Honeydew, and Sweet Melon at Melon Mart. Order online for farm-fresh quality.">
+    <meta name="keywords" content="melon, watermelon, honeydew, sweet melon, fresh fruit, online store, delivery">
+    <title>Melon Mart | Watermelon, Honeydew & Sweet Melon</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#products">Our Melons</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+            <li><a href="cart.html">Cart (<span id="cart-count-nav">0</span>)</a></li>
+        </ul>
+    </nav>
+
+    <header id="home">
+        <div class="logo">Melon Mart</div>
+        <h1>Fresh from Farm to You</h1>
+        <p>Watermelon • Honeydew • Sweet Melon</p>
+        <a href="#products" class="btn">Shop Now</a>
+    </header>
+
+    <section id="customer-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Enter delivery details</h2>
+            <p style="margin-bottom: 20px; color: #475569;">Please provide your name, contact number, and delivery address before adding items to the cart.</p>
+            <form id="customerDetailsForm" style="display: grid; gap: 18px;">
+                <div style="display: grid; gap: 8px;">
+                    <label for="customerName" style="font-weight: 700;">Full Name</label>
+                    <input type="text" id="customerName" placeholder="Juan Dela Cruz" required>
+                </div>
+                <div style="display: grid; gap: 8px;">
+                    <label for="customerContact" style="font-weight: 700;">Contact Number</label>
+                    <input type="tel" id="customerContact" placeholder="0912 345 6789" required>
+                </div>
+                <div style="display: grid; gap: 8px;">
+                    <label for="customerAddress" style="font-weight: 700;">Delivery Address</label>
+                    <textarea id="customerAddress" placeholder="House No., Street, Brgy, Town" rows="3" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn">Save and Add to Cart</button>
+                    <button type="button" class="btn secondary" onclick="closeCustomerForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="hero">
+        <h1>Sweet, Juicy, Naturally Refreshing</h1>
+        <p>We grow and deliver the sweetest melons — perfectly ripe watermelon, crisp honeydew, and aromatic sweet melon.</p>
+        <a href="#products" class="btn">Explore Our Harvest</a>
+    </section>
+
+    <section id="products">
+        <h2>Our Signature Melons</h2>
+        <div class="products">
+            
+            <div class="product-card">
+                <img src="watermelon.jpeg" alt="Watermelon">
+                <div class="product-info">
+                    <h3>Watermelon</h3>
+                    <p>Crisp, sweet, and bursting with refreshing red flesh.</p>
+                    <div class="price">₱90 / kg</div>
+                    <div style="margin: 15px 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <label for="qty-1" style="font-weight: 700;">Qty</label>
+                        <input id="qty-1" type="number" min="1" value="1" style="width: 70px; padding: 8px; border-radius: 12px; border: 1px solid #94a3b8; text-align: center;">
+                    </div>
+                    <button onclick="addToCart(1)" class="btn" style="margin-top:0; padding:10px 25px; font-size:0.95rem; border:none; cursor:pointer;">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="honeydew.jpeg" alt="Honeydew">
+                <div class="product-info">
+                    <h3>Honeydew</h3>
+                    <p>Silky smooth, pale green flesh with a delicate honey-like sweetness.</p>
+                    <div class="price">₱150 / kg</div>
+                    <div style="margin: 15px 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <label for="qty-2" style="font-weight: 700;">Qty</label>
+                        <input id="qty-2" type="number" min="1" value="1" style="width: 70px; padding: 8px; border-radius: 12px; border: 1px solid #94a3b8; text-align: center;">
+                    </div>
+                    <button onclick="addToCart(2)" class="btn" style="margin-top:0; padding:10px 25px; font-size:0.95rem; border:none; cursor:pointer;">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="sweetmelon.jpeg" alt="Sweet Melon">
+                <div class="product-info">
+                    <h3>Sweet Melon</h3>
+                    <p>Fragrant orange flesh, incredibly juicy and aromatic.</p>
+                    <div class="price">₱120 / kg</div>
+                    <div style="margin: 15px 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <label for="qty-3" style="font-weight: 700;">Qty</label>
+                        <input id="qty-3" type="number" min="1" value="1" style="width: 70px; padding: 8px; border-radius: 12px; border: 1px solid #94a3b8; text-align: center;">
+                    </div>
+                    <button onclick="addToCart(3)" class="btn" style="margin-top:0; padding:10px 25px; font-size:0.95rem; border:none; cursor:pointer;">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="about">
+        <h2>Why Choose Melon Mart?</h2>
+        <div class="benefits">
+            <div class="benefit">
+                <h3>🌱 Farm Fresh</h3>
+                <p>Directly harvested from our fields in Camarines Sur.</p>
+            </div>
+            <div class="benefit">
+                <h3>🚚 Fast Delivery</h3>
+                <p>Same-day or next-day delivery across Bicol Region</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" style="padding: 100px 8%; background-color: #f9f9f9;">
+        <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 40px; border: 1px solid #064E3B; box-shadow: 10px 10px 0px #064E3B;">
+            <h2 style="text-align: center; margin-bottom: 30px; font-family: 'Playfair Display', serif;">Contact Us</h2>
+            <div style="display: grid; gap: 20px; font-size: 1rem; line-height: 1.7;">
+                <div>
+                    <h3 style="margin-bottom: 8px;">Address</h3>
+                    <p>Ocampo, Camarines Sur, Philippines</p>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 8px;">Contact</h3>
+                    <p>+63 931 918 2807</p>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 8px;">Email</h3>
+                    <p>calmaarajay@gmail.com</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo" style="color:white; font-size:2.5rem;">Melon Mart</div>
+        <p>&copy; 2026 Melon Mart. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let pendingProductId = null;
+        let pendingQuantity = 1;
+
+        function getCustomerDetails() {
+            return {
+                name: document.getElementById('customerName').value.trim(),
+                contact: document.getElementById('customerContact').value.trim(),
+                address: document.getElementById('customerAddress').value.trim()
+            };
+        }
+
+        function isCustomerDetailsComplete(details) {
+            return details.name && details.contact && details.address;
+        }
+
+        function openCustomerForm(productId) {
+            pendingProductId = productId;
+            document.getElementById('customer-modal').classList.remove('hidden');
+        }
+
+        function closeCustomerForm() {
+            document.getElementById('customer-modal').classList.add('hidden');
+        }
+
+        function getSelectedQuantity(productId) {
+            const qtyInput = document.getElementById(`qty-${productId}`);
+            const quantity = qtyInput ? parseInt(qtyInput.value, 10) : 1;
+            return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+        }
+
+        function updateCartCount(totalQuantity) {
+            document.querySelectorAll('#cart-count, #cart-count-nav').forEach(el => {
+                el.innerText = totalQuantity;
+            });
+        }
+
+        async function addToCart(productId) {
+            const details = getCustomerDetails();
+            const quantity = getSelectedQuantity(productId);
+
+            if (!isCustomerDetailsComplete(details)) {
+                pendingProductId = productId;
+                pendingQuantity = quantity;
+                document.getElementById('customer-modal').classList.remove('hidden');
+                return;
+            }
+
+            await addToCartRequest(productId, details, quantity);
+        }
+
+        async function addToCartRequest(productId, customer, quantity = 1) {
+            try {
+                const response = await fetch('/api/cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId: productId, customer, quantity })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const totalQuantity = Array.isArray(data.cart) ? data.cart.reduce((sum, item) => sum + item.quantity, 0) : data.cartSize || data.length || 0;
+                    updateCartCount(totalQuantity);
+                    refreshCart();
+                    alert('Added to cart successfully!');
+                }
+            } catch (error) {
+                console.error('Error connecting to backend:', error);
+                alert('Could not reach the server. Make sure node server.js is running!');
+            }
+        }
+
+        document.getElementById('customerDetailsForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const details = getCustomerDetails();
+
+            if (!isCustomerDetailsComplete(details)) {
+                alert('Please fill in your name, contact number, and delivery address.');
+                return;
+            }
+
+            closeCustomerForm();
+
+            if (pendingProductId) {
+                await addToCartRequest(pendingProductId, details, pendingQuantity);
+                pendingProductId = null;
+                pendingQuantity = 1;
+            }
+        });
+
+        async function refreshCart() {
+            try {
+                const response = await fetch('/api/cart');
+                const items = await response.json();
+                const container = document.getElementById('cartContents');
+                const totalQuantity = Array.isArray(items) ? items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+
+                updateCartCount(totalQuantity);
+
+                if (!container) return;
+
+                if (!Array.isArray(items) || items.length === 0) {
+                    container.innerHTML = '<p>Your cart is empty. Add melons to see them here.</p>';
+                    return;
+                }
+
+                const list = items.map(i => `
+                    <div style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;">
+                        <strong>${i.product?.name || 'Melon'}</strong> — ${i.quantity} item(s)
+                    </div>
+                `).join('');
+
+                const total = items.reduce((sum, item) => sum + (item.product?.price || 0) * item.quantity, 0);
+                updateCartCount(totalQuantity);
+
+                container.innerHTML = `
+                    ${list}
+                    <div style="margin-top: 20px; font-weight: 700;">Total products: ${totalQuantity}</div>
+                    <div style="font-weight: 700;">Total price: ₱${total}</div>
+                `;
+            } catch (error) {
+                console.error('Error refreshing cart:', error);
+            }
+        }
+
+        function viewCart() {
+            refreshCart();
+            const section = document.getElementById('cart');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', refreshCart);
+    </script>
+</body>
+</html>

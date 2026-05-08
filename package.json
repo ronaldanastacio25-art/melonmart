@@ -1,0 +1,17 @@
+{
+  "name": "melon-mart",
+  "version": "1.0.0",
+  "description": "Melon Mart shopping app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "express": "^4.18.4",
+    "mysql2": "^3.6.0",
+    "sqlite3": "^5.1.6"
+  }
+}
